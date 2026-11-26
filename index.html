@@ -66,6 +66,9 @@
     .scale button:hover { border-color: var(--green); color: var(--green); }
     .scale button[aria-pressed="true"] { color: #fff; border-color: var(--green); background: var(--green); }
     .scale-ends { display: flex; justify-content: space-between; color: #888e87; font-size: 9px; margin-top: 6px; }
+    .save-note, .save-status { font-size: 11px; line-height: 1.6; margin: 14px 0 0; }
+    .save-note { color: var(--muted); }
+    .save-status { color: var(--green); min-height: 18px; margin-top: 4px; }
     .quiz-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; gap: 15px; }
     .quiz-hint { font-size: 12px; color: var(--muted); }
     .primary-btn:disabled { background: #a9b0a7; cursor: not-allowed; transform: none; }
@@ -146,7 +149,7 @@
         <h1>Hidupmu berpijak pada <em>makna</em> yang mana?</h1>
         <p class="hero-copy">Jawab beberapa pernyataan tentang hidup, pilihan, dan makna. Temukan aliran filosofi yang paling dekat dengan cara pandangmu—bukan label yang mengikatmu.</p>
         <button class="primary-btn" id="start-button">Mulai refleksi <span aria-hidden="true">→</span></button>
-        <span class="hero-meta">24 pernyataan · sekitar 4 menit</span>
+        <span class="hero-meta">16 pernyataan · sekitar 2 menit</span>
       </div>
       <div class="hero-art" aria-label="Kutipan reflektif">
         <div class="sun"></div>
@@ -167,9 +170,11 @@
           <p>Tidak ada jawaban benar atau salah. Jawablah sesuai dirimu saat ini, bukan menurut apa yang terdengar paling bijak. Refleksi ini mencakup delapan aliran, dari Stoisisme dan Nihilisme hingga Fatalisme, Epikureanisme, dan Pragmatisme.</p>
         </div>
         <div class="quiz-box">
-          <div class="quiz-top"><strong>Pernyataan refleksi</strong><span id="answered-count">0 dari 24 dijawab</span></div>
-          <div class="progress-track" role="progressbar" aria-label="Progres kuis" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0"><div class="progress-fill"></div></div>
+          <div class="quiz-top"><strong>Pernyataan refleksi</strong><span id="answered-count">0 dari 16 dijawab</span></div>
+          <div class="progress-track" role="progressbar" aria-label="Progres kuis" aria-valuemin="0" aria-valuemax="16" aria-valuenow="0"><div class="progress-fill"></div></div>
           <div class="question-list" id="question-list"></div>
+          <p class="save-note">Jawaban tersimpan otomatis di perangkat dan browser ini, bukan dikirim ke server. Progres akan dihapus setelah hasil ditampilkan atau saat kamu mengulang kuis.</p>
+          <p class="save-status" id="save-status" role="status" aria-live="polite"></p>
           <div class="quiz-actions">
             <span class="quiz-hint" id="quiz-hint">Pilih satu jawaban pada setiap pernyataan untuk melihat hasil.</span>
             <button class="primary-btn" id="result-button" disabled>Lihat hasilku <span aria-hidden="true">→</span></button>
@@ -224,27 +229,19 @@
     const questions = [
       { text: "Aku berusaha membedakan hal yang bisa kuubah dari hal yang perlu kuterima.", tag: "Menerima dan bertindak", scores: { stoicism: 1 } },
       { text: "Karakter dan kebajikan lebih penting daripada kekayaan, status, atau pujian.", tag: "Kebajikan", scores: { stoicism: 1 } },
-      { text: "Saat menghadapi kesulitan, aku ingin merespons dengan pertimbangan jernih, bukan terbawa dorongan sesaat.", tag: "Kejernihan batin", scores: { stoicism: 1 } },
       { text: "Manusia membentuk dirinya melalui pilihan dan tindakan yang diambil.", tag: "Pilihan membentuk diri", scores: { existentialism: 1 } },
       { text: "Kebebasan memilih juga berarti bertanggung jawab atas konsekuensi pilihan.", tag: "Kebebasan dan tanggung jawab", scores: { existentialism: 1 } },
-      { text: "Aku ingin menjalani hidup secara autentik, meski itu berarti mempertanyakan harapan orang lain.", tag: "Menjadi diri sendiri", scores: { existentialism: 1 } },
       { text: "Aku meragukan bahwa hidup memiliki tujuan atau makna objektif yang berlaku bagi semua orang.", tag: "Makna universal", scores: { nihilism: 1 } },
       { text: "Nilai yang sering dianggap mutlak layak diperiksa, karena bisa saja diwariskan tanpa alasan kuat.", tag: "Mempertanyakan nilai", scores: { nihilism: 1 } },
-      { text: "Jika tidak ada dasar yang meyakinkan bagi suatu keyakinan, aku bersedia mempertanyakan atau menolaknya.", tag: "Keraguan mendasar", scores: { nihilism: 1 } },
       { text: "Aku tetap mencari makna meskipun dunia mungkin tidak menyediakan jawaban yang pasti.", tag: "Mencari tanpa kepastian", scores: { absurdism: 1 } },
       { text: "Ketegangan antara keinginan manusia akan makna dan dunia yang tak memberi jawaban adalah bagian hidup.", tag: "Ketegangan absurditas", scores: { absurdism: 1 } },
-      { text: "Menghadapi ketidakpastian dengan sadar lebih baik daripada menyerah atau berpura-pura punya semua jawaban.", tag: "Tetap hidup dan bertanya", scores: { absurdism: 1 } },
       { text: "Martabat dan kesejahteraan manusia seharusnya menjadi pertimbangan penting dalam mengambil keputusan.", tag: "Martabat manusia", scores: { humanism: 1 } },
       { text: "Empati, nalar, dan kerja sama dapat membantu manusia membangun kehidupan yang lebih baik.", tag: "Empati dan nalar", scores: { humanism: 1 } },
-      { text: "Kebaikan bagi sesama tetap berharga, meskipun tidak ada imbalan yang menanti.", tag: "Kebaikan bersama", scores: { humanism: 1 } },
       { text: "Pada akhirnya, hasil tertentu akan terjadi sekalipun seseorang memilih bertindak dengan cara berbeda.", tag: "Hasil yang tak terhindarkan", scores: { fatalism: 1 } },
       { text: "Ada kejadian penting dalam hidup yang menurutku sudah ditakdirkan dan tak dapat diubah oleh tindakan manusia.", tag: "Takdir dan tindakan", scores: { fatalism: 1 } },
-      { text: "Menerima bahwa hasil akhir tidak selalu berada dalam kendaliku terasa lebih masuk akal daripada percaya aku bisa mengubah segalanya.", tag: "Menerima takdir", scores: { fatalism: 1 } },
       { text: "Hidup yang baik lebih dekat dengan ketenangan batin dan bebas dari penderitaan daripada kemewahan.", tag: "Ketenangan dan kesederhanaan", scores: { epicureanism: 1 } },
       { text: "Persahabatan, rasa cukup, dan menikmati hal sederhana adalah sumber kebahagiaan yang penting.", tag: "Persahabatan dan rasa cukup", scores: { epicureanism: 1 } },
-      { text: "Sebelum mengejar kesenangan, aku mempertimbangkan apakah kenikmatan itu akan membawa masalah atau penderitaan setelahnya.", tag: "Memilih kenikmatan dengan bijak", scores: { epicureanism: 1 } },
       { text: "Gagasan atau keyakinan paling baik dinilai dari dampaknya dalam kehidupan nyata.", tag: "Gagasan dalam praktik", scores: { pragmatism: 1 } },
-      { text: "Ketika sebuah cara tidak berhasil, aku lebih suka menguji pendekatan lain daripada terus berpegang pada teori.", tag: "Belajar dari pengalaman", scores: { pragmatism: 1 } },
       { text: "Keyakinan yang baik seharusnya membantu kita memahami masalah dan mengambil tindakan yang bermanfaat.", tag: "Pemikiran yang berguna", scores: { pragmatism: 1 } }
     ];
 
@@ -307,11 +304,80 @@
       }
     };
 
-    const answers = new Array(questions.length).fill(null);
+    const progressStorageKey = "ruang-makna-quiz-progress-v1";
+    const saveStatus = document.getElementById("save-status");
+    let progressStorageAvailable = true;
+
+    function loadSavedAnswers() {
+      let savedProgress;
+      try {
+        savedProgress = localStorage.getItem(progressStorageKey);
+      } catch (error) {
+        progressStorageAvailable = false;
+        saveStatus.textContent = "Penyimpanan lokal tidak tersedia di browser ini. Jawaban hanya tersimpan selama halaman tetap terbuka.";
+        return new Array(questions.length).fill(null);
+      }
+
+      if (savedProgress === null) {
+        saveStatus.textContent = "Belum ada progres tersimpan.";
+        return new Array(questions.length).fill(null);
+      }
+
+      try {
+        const savedAnswers = JSON.parse(savedProgress);
+        const valid = Array.isArray(savedAnswers)
+          && savedAnswers.length === questions.length
+          && savedAnswers.every(answer => answer === null || (Number.isInteger(answer) && answer >= 0 && answer <= 4));
+        if (valid && savedAnswers.some(answer => answer !== null)) {
+          saveStatus.textContent = "Progres sebelumnya dipulihkan dari perangkat ini.";
+          return savedAnswers;
+        }
+        saveStatus.textContent = "Progres tersimpan tidak cocok dengan kuis ini dan akan dihapus.";
+      } catch (error) {
+        saveStatus.textContent = "Progres tersimpan tidak dapat dibaca; jawaban baru akan disimpan mulai sekarang.";
+      }
+
+      try {
+        localStorage.removeItem(progressStorageKey);
+      } catch (error) {
+        progressStorageAvailable = false;
+        saveStatus.textContent = "Progres lama tidak dapat dibaca atau dihapus di browser ini.";
+      }
+      return new Array(questions.length).fill(null);
+    }
+
+    const answers = loadSavedAnswers();
     const questionList = document.getElementById("question-list");
     const resultButton = document.getElementById("result-button");
     const result = document.getElementById("result");
     const answerLabels = ["Sangat tidak setuju", "Tidak setuju", "Ragu-ragu", "Setuju", "Sangat setuju"];
+
+    function saveAnswers() {
+      if (!progressStorageAvailable) return;
+      try {
+        if (answers.some(answer => answer !== null)) {
+          localStorage.setItem(progressStorageKey, JSON.stringify(answers));
+          saveStatus.textContent = "Progres tersimpan otomatis di perangkat ini.";
+        } else {
+          localStorage.removeItem(progressStorageKey);
+          saveStatus.textContent = "Belum ada progres tersimpan.";
+        }
+      } catch (error) {
+        progressStorageAvailable = false;
+        saveStatus.textContent = "Progres belum bisa disimpan di browser ini. Jawaban hanya tersimpan selama halaman tetap terbuka.";
+      }
+    }
+
+    function clearSavedAnswers() {
+      if (!progressStorageAvailable) return;
+      try {
+        localStorage.removeItem(progressStorageKey);
+        saveStatus.textContent = "Progres di perangkat ini sudah dihapus.";
+      } catch (error) {
+        progressStorageAvailable = false;
+        saveStatus.textContent = "Progres selesai, tetapi browser tidak dapat menghapus data lokalnya.";
+      }
+    }
 
     function renderQuestions() {
       questionList.innerHTML = questions.map((question, index) => `
@@ -341,6 +407,7 @@
       const button = event.target.closest("button[data-question]");
       if (!button) return;
       answers[Number(button.dataset.question)] = Number(button.dataset.value);
+      saveAnswers();
       result.classList.remove("show");
       document.getElementById("faq").hidden = true;
       renderQuestions();
@@ -399,7 +466,7 @@
       });
       const maximumScores = Object.fromEntries(Object.keys(philosophies).map(key => [
         key,
-        questions.reduce((maximum, question) => maximum + (question.scores[key] || 0) * 3, 0)
+        questions.reduce((maximum, question) => maximum + (question.scores[key] || 0) * 2, 0)
       ]));
       const ranked = Object.entries(scores).sort((a, b) => b[1] - a[1]);
       return { scores, maximumScores, ranked };
@@ -407,6 +474,7 @@
 
     function showResult() {
       if (answers.some(value => value === null)) return;
+      clearSavedAnswers();
       const { scores, maximumScores, ranked } = calculateScores();
       const [topKey, topScore] = ranked[0];
       document.getElementById("faq").hidden = false;
@@ -479,6 +547,7 @@
 
       if (event.target.id === "reset-button") {
         answers.fill(null);
+        clearSavedAnswers();
         result.classList.remove("show");
         document.getElementById("faq").hidden = true;
         renderQuestions();
